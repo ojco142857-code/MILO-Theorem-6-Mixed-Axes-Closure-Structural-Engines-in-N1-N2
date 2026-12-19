@@ -1,0 +1,19 @@
+﻿=== VERIFICACION LEAN 4.36.0 + MATHLIB (SERIE, LEAN_NUM_THREADS=1, -j 1) ===
+FECHA_LOCAL_HONDA: 2026-12-19 17:08:45
+ARCHIVO_1: Teorema6EjesMixtos.lean
+'CuadradosMagicos3x3.ejes_mixtos_con_hipotesis_explicitas' depends on axioms: [propext, Quot.sound]
+EXIT_CODE_1: 0
+
+ARCHIVO_2: Teorema6EjesMixtosVerificado.lean
+'CuadradosMagicos3x3.Teorema6.ejes_mixtos_con_hipotesis_explicitas' depends on axioms: [propext, Quot.sound]
+'CuadradosMagicos3x3.Teorema6.dicotomia_ejes_mixtos_exacta' depends on axioms: [propext, Quot.sound]
+'CuadradosMagicos3x3.Teorema6.coprime_dvd_not_unit' depends on axioms: [propext]
+'CuadradosMagicos3x3.Teorema6.descarga_coprimalidad_ejes_mixtos' depends on axioms: [propext, Quot.sound]
+'CuadradosMagicos3x3.Teorema6.no_unidad_en_Z_y_cota_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CuadradosMagicos3x3.Teorema6.necesidad_hipotesis_ejes_mixtos_6' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CuadradosMagicos3x3.Teorema6.teorema_6_maestro' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT_CODE_2: 0
+
+LEAN_ACTIVOS: 0

@@ -1,0 +1,252 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\title{Demostraci\'on Completa del Teorema \#6 de MILO:\\
+Cierre de Ejes Mixtos con Hip\'otesis Expl\'icitas y Motores Estructurales\\[0.35em]
+\large Teorema \#6 del \'Indice Maestro de MILO (\texttt{ejes\_mixtos\_con\_hipotesis\_explicitas})}
+\author{Guillermo Antonio Rojas Avil\'es\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{19 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\section{Introducci\'on y alcance del resultado}
+
+Este documento presenta la demostraci\'on paso a paso, autocontenida y sin omisiones del \textbf{Teorema \#6 del \'Indice Maestro de MILO} (\path{ejes_mixtos_con_hipotesis_explicitas}), junto con sus cuatro motores estructurales y su Teorema Maestro verificados en Lean 4.36.0 + Mathlib y en SymPy.
+
+El teorema pertenece al bloque de base \texttt{N1--N2 / Base} de MILO (\path{FORMAL/AuditoriaPrecisionesNivel2.lean}, l\'ineas 31--47), dentro del estudio del cuadrado m\'agico $3\times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, ocho sumas m\'agicas iguales a $3E$, entradas distintas dos a dos y primitividad).
+
+\paragraph{Enunciado completo del Teorema \#6.}
+Sean $X, Y, W, \tau, q, R, f \in \mathbb{Z}$. Sup\'ongase que:
+\begin{enumerate}
+  \item[(H1)] $\tau = 1 \lor \tau = -1$.
+  \item[(H2)] $X + Y + W = \tau (X - Y)$.
+  \item[(H3)] $(X + Y - W = X + 3Y) \to (q \mid X + 3Y) \to \bigl((q \mid X + 3Y) \to q \mid R\bigr) \to \mathrm{IsCoprime}(q, R) \to \neg \mathrm{IsUnit}(q) \to \bot$.
+  \item[(H4)] $(X + Y - W = X + 3Y) \to q \mid (X + 3Y)$.
+  \item[(H5)] $(X + Y - W = X + 3Y) \to (q \mid X + 3Y) \to q \mid R$.
+  \item[(H6)] $\mathrm{IsCoprime}(q, R)$ y $\neg \mathrm{IsUnit}(q)$.
+  \item[(H7)] $(W = -2X) \to (f \mid W) \to \mathrm{IsCoprime}(f, W) \to \neg \mathrm{IsUnit}(f) \to \bot$.
+  \item[(H8)] $(W = -2X) \to f \mid W$ y $(W = -2X) \to \mathrm{IsCoprime}(f, W)$.
+  \item[(H9)] $\neg \mathrm{IsUnit}(f)$.
+\end{enumerate}
+Entonces se deduce $\bot$ (\texttt{False}).
+
+\paragraph{Motores estructurales demostrados en este documento.}
+\begin{itemize}
+  \item \textbf{Motor 1} (\path{dicotomia_ejes_mixtos_exacta}): equivalencia exacta entre $X + Y + W = \tau(X - Y)$ y la disyunci\'on de las dos ramas lineales, junto con $2 \mid W$ y $(W + 2X)(W + 2Y) = 0$.
+  \item \textbf{Motor 2} (\path{coprime_dvd_not_unit} y \path{descarga_coprimalidad_ejes_mixtos}): prueba directa de (H3) y (H7) en $\mathbb{Z}$ a partir de la coprimalidad.
+  \item \textbf{Motor 3} (\path{no_unidad_en_Z_y_cota_2}): caracterizaci\'on elemental de $\mathrm{IsUnit}(a)$ y $\neg \mathrm{IsUnit}(a)$ en $\mathbb{Z}$.
+  \item \textbf{Motor 4} (\path{necesidad_hipotesis_ejes_mixtos_6}): testigos num\'ericos exactos que muestran que ninguna hip\'otesis estructural esencial puede suprimirse.
+  \item \textbf{Teorema Maestro} (\path{teorema_6_maestro}): conjunci\'on formal de los cuatro motores y la descarga completa del Teorema \#6.
+\end{itemize}
+
+\paragraph{Delimitaci\'on honesta del alcance.}
+La demostraci\'on certifica incondicionalmente el esquema de cierre de ejes mixtos del Nivel 2 ($N_2$), la eliminaci\'on de sus hip\'otesis abstractas de contradicci\'on y la necesidad de las condiciones de signo, no-unidad y coprimalidad. No implica por s\'i sola el cierre global de $N_3$ ni resuelve el problema $9/9$ estrictamente positivo para centros con $\omega(E) \ge 4$.
+
+\section{Paso 1: An\'alisis exacto de la ecuaci\'on de ejes mixtos (Motor 1)}
+
+Partimos de $X, Y, W, \tau \in \mathbb{Z}$ con la condici\'on de signo $\tau \in \{1, -1\}$ y la ecuaci\'on lineal
+\begin{equation}\label{eq:paso1}
+  X + Y + W = \tau(X - Y).
+\end{equation}
+
+\paragraph{Direcci\'on directa ($\Rightarrow$).}
+Distinguimos los dos casos exhaustivos de $\tau \in \{1, -1\}$:
+
+\emph{Caso 1 ($\tau = 1$).}
+Sustituyendo $\tau = 1$ en \eqref{eq:paso1} se tiene
+\[
+  X + Y + W = 1 \cdot (X - Y) = X - Y.
+\]
+Restando $X + Y$ en ambos miembros obtenemos
+\[
+  W = (X - Y) - (X + Y) = -2Y.
+\]
+Ahora evaluamos la expresi\'on conjugada $X + Y - W$:
+\[
+  X + Y - W = X + Y - (-2Y) = X + Y + 2Y = X + 3Y.
+\]
+Por tanto se cumple la primera rama:
+\[
+  \tau = 1 \;\land\; W = -2Y \;\land\; X + Y - W = X + 3Y.
+\]
+
+\emph{Caso 2 ($\tau = -1$).}
+Sustituyendo $\tau = -1$ en \eqref{eq:paso1} se tiene
+\[
+  X + Y + W = (-1) \cdot (X - Y) = -X + Y.
+\]
+Restando $X + Y$ en ambos miembros resulta
+\[
+  W = (-X + Y) - (X + Y) = -2X.
+\]
+Evaluando nuevamente $X + Y - W$ obtenemos
+\[
+  X + Y - W = X + Y - (-2X) = 3X + Y.
+\]
+Por tanto se cumple la segunda rama:
+\[
+  \tau = -1 \;\land\; W = -2X \;\land\; X + Y - W = 3X + Y.
+\]
+
+\paragraph{Direcci\'on rec\'iproca ($\Leftarrow$).}
+Si $\tau = 1$ y $W = -2Y$, entonces
+\[
+  X + Y + W = X + Y + (-2Y) = X - Y = 1 \cdot (X - Y) = \tau(X - Y).
+\]
+Si $\tau = -1$ y $W = -2X$, entonces
+\[
+  X + Y + W = X + Y + (-2X) = -X + Y = (-1)(X - Y) = \tau(X - Y).
+\]
+Esto completa la equivalencia bicondicional exacta.
+
+\paragraph{Paridad forzada y ecuaci\'on factorizada.}
+Bajo \eqref{eq:paso1} y $\tau \in \{1, -1\}$:
+\begin{itemize}
+  \item Si $\tau = 1$, entonces $W = -2Y = 2(-Y)$, luego $2 \mid W$. Adem\'as, $W + 2Y = 0$, de modo que
+  \[
+    (W + 2X)(W + 2Y) = (W + 2X) \cdot 0 = 0.
+  \]
+  \item Si $\tau = -1$, entonces $W = -2X = 2(-X)$, luego $2 \mid W$. Adem\'as, $W + 2X = 0$, de modo que
+  \[
+    (W + 2X)(W + 2Y) = 0 \cdot (W + 2Y) = 0.
+  \]
+\end{itemize}
+En ambos casos quedan demostradas $2 \mid W$ y $(W + 2X)(W + 2Y) = 0$.
+
+\section{Paso 2: Demostraci\'on directa del Teorema \#6}
+
+Suponemos las hip\'otesis (H1)--(H9) del enunciado completo. Por (H1), se presentan dos casos:
+
+\begin{enumerate}
+  \item \textbf{Rama $\tau = 1$.} Por el Paso 1, de (H2) se deduce inmediatamente la igualdad
+  \[
+    h_{\mathrm{der}} : X + Y - W = X + 3Y.
+  \]
+  Aplicando (H4) a $h_{\mathrm{der}}$ obtenemos $h_{q\mid} : q \mid (X + 3Y)$. Aplicando (H5) a $h_{\mathrm{der}}$ obtenemos la implicaci\'on $h_{\mathrm{imp}} : (q \mid X + 3Y) \to q \mid R$. Finalmente, invocando (H3) con los argumentos $h_{\mathrm{der}}$, $h_{q\mid}$, $h_{\mathrm{imp}}$ y las dos componentes de (H6) ($\mathrm{IsCoprime}(q, R)$ y $\neg \mathrm{IsUnit}(q)$), se concluye $\bot$.
+
+  \item \textbf{Rama $\tau = -1$.} Por el Paso 1, de (H2) se deduce
+  \[
+    h_W : W = -2X.
+  \]
+  Aplicando las dos implicaciones de (H8) a $h_W$ obtenemos $f \mid W$ y $\mathrm{IsCoprime}(f, W)$. Invocando (H7) con $h_W$, $f \mid W$, $\mathrm{IsCoprime}(f, W)$ y (H9) ($\neg \mathrm{IsUnit}(f)$), se concluye $\bot$.
+\end{enumerate}
+
+En ambos casos se alcanza $\bot$, lo que demuestra \path{ejes_mixtos_con_hipotesis_explicitas}.
+
+\section{Paso 3: Descarga de coprimalidad en $\mathbb{Z}$ (Motor 2)}
+
+Mostramos ahora que las hip\'otesis abstractas (H3) y (H7) son teoremas elementales de $\mathbb{Z}$ y pueden descargarse por completo.
+
+\paragraph{Paso 3.1 (Lema de coprimalidad y divisibilidad).}
+Sean $a, b \in \mathbb{Z}$ tales que $a \mid b$, $\mathrm{IsCoprime}(a, b)$ y $\neg \mathrm{IsUnit}(a)$.
+Por la definici\'on algebraica de $\mathrm{IsCoprime}(a, b)$ en un anillo conmutativo, existen $u, v \in \mathbb{Z}$ tales que
+\[
+  u a + v b = 1.
+\]
+Como $a \mid b$, existe $k \in \mathbb{Z}$ tal que $b = a k$. Reemplazando $b$ en la identidad de B\'ezout:
+\[
+  1 = u a + v (a k) = a (u + v k) = (u + v k) a.
+\]
+Por lo tanto, el elemento $u + v k \in \mathbb{Z}$ es inverso bil\'atero de $a$, lo que prueba $\mathrm{IsUnit}(a)$ (en Mathlib, exactamente \path{hcop.isUnit_of_dvd' (dvd_refl a) hdvd}). Esto contradice $\neg \mathrm{IsUnit}(a)$.
+
+\paragraph{Paso 3.2 (Aplicaci\'on al Teorema \#6).}
+Dadas (H1), (H2), (H4), (H5), (H6), (H8) y (H9), aplicamos el Teorema \#6 construyendo internamente pruebas de (H3) y (H7):
+\begin{itemize}
+  \item Para (H3): dadas $h_{\mathrm{div}} : q \mid X + 3Y$, $h_{\mathrm{imp}} : (q \mid X + 3Y) \to q \mid R$, $\mathrm{IsCoprime}(q, R)$ y $\neg \mathrm{IsUnit}(q)$, formamos $q \mid R = h_{\mathrm{imp}}(h_{\mathrm{div}})$ y aplicamos el Paso 3.1 con $(a, b) = (q, R)$.
+  \item Para (H7): dadas $h_{\mathrm{div}} : f \mid W$, $\mathrm{IsCoprime}(f, W)$ y $\neg \mathrm{IsUnit}(f)$, aplicamos directamente el Paso 3.1 con $(a, b) = (f, W)$.
+\end{itemize}
+Esto establece \path{descarga_coprimalidad_ejes_mixtos}.
+
+\section{Paso 4: Caracterizaci\'on elemental de no-unidades en $\mathbb{Z}$ (Motor 3)}
+
+Demostramos para todo $a \in \mathbb{Z}$ las tres propiedades de \path{no_unidad_en_Z_y_cota_2}:
+
+\begin{enumerate}
+  \item \textbf{Caracterizaci\'on de unidades:} $\mathrm{IsUnit}(a) \iff (a = 1 \lor a = -1)$.
+  \begin{itemize}
+    \item[$(\Rightarrow)$] Si $\mathrm{IsUnit}(a)$, existe $b \in \mathbb{Z}$ con $a b = 1$. Tomando la funci\'on valor absoluto natural \texttt{Int.natAbs} : $\mathbb{Z} \to \mathbb{N}$ y usando la multiplicatividad $(a b).\mathrm{natAbs} = a.\mathrm{natAbs} \cdot b.\mathrm{natAbs}$, resulta
+    \[
+      a.\mathrm{natAbs} \cdot b.\mathrm{natAbs} = 1.\mathrm{natAbs} = 1.
+    \]
+    Analizamos $a.\mathrm{natAbs} \in \mathbb{N}$ por casos:
+    \begin{itemize}
+      \item Si $a.\mathrm{natAbs} = 0$, entonces $0 \cdot b.\mathrm{natAbs} = 0 \ne 1$, imposible.
+      \item Si $a.\mathrm{natAbs} = k + 2$ ($k \in \mathbb{N}$), entonces $b.\mathrm{natAbs}$ no puede ser $0$ (dar\'ia $0 = 1$), luego $b.\mathrm{natAbs} = l + 1$ ($l \in \mathbb{N}$), y por distribuci\'on natural:
+      \[
+        (k + 2)(l + 1) = (k + 2)l + (k + 2) \ge 2 > 1,
+      \]
+      contradicci\'on.
+      \item En consecuencia, necesariamente $a.\mathrm{natAbs} = 1$, de donde $a = 1 \lor a = -1$.
+    \end{itemize}
+    \item[$(\Leftarrow)$] Si $a = 1$, la unidad trivial $(1, 1)$ satisface $1 \cdot 1 = 1$. Si $a = -1$, el par $(-1, -1)$ satisface $(-1)(-1) = 1$, luego $\mathrm{IsUnit}(-1)$.
+  \end{itemize}
+
+  \item \textbf{Caracterizaci\'on de no-unidades:} $\neg \mathrm{IsUnit}(a) \iff (a = 0 \lor a \le -2 \lor 2 \le a)$.
+  Por la equivalencia anterior, $\neg \mathrm{IsUnit}(a)$ equivale a $a \ne 1 \land a \ne -1$. En $\mathbb{Z}$, los enteros distintos de $-1$ y $1$ se particionan exactamente en $\{a \le -2\} \cup \{0\} \cup \{a \ge 2\}$.
+
+  \item \textbf{Cota suficiente para factores positivos:} si $2 \le a$, entonces $a \ne 1$ y $a \ne -1$, por lo que $\neg \mathrm{IsUnit}(a)$. En particular, todo divisor primo $p \ge 2$ que intervenga en los argumentos de $N_2$ (como primos $p \equiv 1 \pmod 4$) cumple autom\'aticamente $\neg \mathrm{IsUnit}(p)$.
+\end{enumerate}
+
+\section{Paso 5: Testigos exactos de necesidad de hip\'otesis (Motor 4)}
+
+Probamos que las tres restricciones estructurales $\tau \in \{1, -1\}$, $\neg \mathrm{IsUnit}(q)$ y $\mathrm{IsCoprime}(f, W)$ son estrictamente necesarias mediante verificaci\'on aritm\'etica exacta de tres testigos concretos:
+
+\begin{enumerate}
+  \item \textbf{Sin $\tau \in \{1, -1\}$:} t\'omese $(X, Y, W, \tau) = (1, 2, -3, 0)$. Entonces
+  \[
+    X + Y + W = 1 + 2 + (-3) = 0 = 0 \cdot (1 - 2) = \tau(X - Y),
+  \]
+  pero $W = -3 \ne -4 = -2Y$ y $W = -3 \ne -2 = -2X$. As\'i, la ecuaci\'on de ejes mixtos se satisface sin caer en ninguna de las dos ramas del Teorema \#6.
+
+  \item \textbf{Sin $\neg \mathrm{IsUnit}(q)$:} t\'omese $(X, Y, W, \tau, q, R) = (2, 3, -6, 1, 1, 5)$. Se verifican simult\'aneamente:
+  \begin{align*}
+    X + Y + W &= 2 + 3 - 6 = -1 = 1 \cdot (2 - 3) = \tau(X - Y),\\
+    X + Y - W &= 2 + 3 - (-6) = 11 = 2 + 3 \cdot 3 = X + 3Y,\\
+    1 &\mid 11 \quad (11 = 1 \cdot 11), \qquad 1 \mid 5 \quad (5 = 1 \cdot 5),\\
+    \mathrm{IsCoprime}(1, 5) &\quad \text{porque } 1 \cdot 1 + 0 \cdot 5 = 1.
+  \end{align*}
+  Todas las hip\'otesis de la rama $\tau = 1$ se cumplen salvo $\neg \mathrm{IsUnit}(q)$, pues $\mathrm{IsUnit}(1)$, y no existe contradicci\'on.
+
+  \item \textbf{Sin $\mathrm{IsCoprime}(f, W)$:} t\'omese $(X, Y, W, \tau, f) = (5, 1, -10, -1, 5)$. Se verifican simult\'aneamente:
+  \begin{align*}
+    X + Y + W &= 5 + 1 - 10 = -4 = (-1)(5 - 1) = \tau(X - Y),\\
+    W &= -10 = -2 \cdot 5 = -2X,\\
+    5 &\mid (-10) \quad (-10 = 5 \cdot (-2)),\\
+    \neg \mathrm{IsUnit}(5) &\quad \text{por el Paso 4, al ser } 2 \le 5.
+  \end{align*}
+  Adem\'as, $\neg \mathrm{IsCoprime}(5, -10)$: si $5$ y $-10$ fueran coprimos, el Paso 3.1 aplicado a $5 \mid (-10)$ implicar\'ia $\mathrm{IsUnit}(5)$, contradiciendo $\neg \mathrm{IsUnit}(5)$.
+\end{enumerate}
+
+La comprobaci\'on independiente en SymPy (\path{PRUEBAS/verificar_teorema_6_sympy.py}) valid\'o estos tres testigos y verific\'o simb\'olicamente las identidades del Paso 1 junto con un control exacto sobre $882$ ternas enteras ($X, Y \in [-10, 10]$, $\tau \in \{1, -1\}$), obteniendo salida \texttt{TEOREMA\_6\_SYMPY\_OK}.
+
+\section{Paso 6: Correspondencia formal en Lean 4.36.0 y alcance honesto}
+
+El paquete Lake \texttt{Teorema6EjesMixtos} contiene dos archivos Lean 4.36.0 + Mathlib compilados en serie (\texttt{LEAN\_NUM\_THREADS=1}, \texttt{-j 1}) con \texttt{EXIT\_CODE\_1 = 0}, \texttt{EXIT\_CODE\_2 = 0}, cero errores, cero advertencias, \texttt{0 sorry}, \texttt{0 sorryAx}, sin \texttt{native\_decide} y \texttt{LEAN\_ACTIVOS: 0}:
+
+\begin{itemize}
+  \item \path{Teorema6EjesMixtos.lean}: extracto puro del Teorema \#6, correspondiente a \path{CuadradosMagicos3x3.ejes_mixtos_con_hipotesis_explicitas}, con axiomas [\path{propext}, \path{Quot.sound}].
+  \item \path{Teorema6EjesMixtosVerificado.lean}: implementaci\'on completa de los Pasos 1--5 y del Teorema Maestro (\path{CuadradosMagicos3x3.Teorema6.teorema_6_maestro}), cuyas siete declaraciones verificadas dependen exclusivamente de axiomas est\'andar:
+\end{itemize}
+
+\begin{enumerate}
+  \item \path{ejes_mixtos_con_hipotesis_explicitas}: [\path{propext}, \path{Quot.sound}].
+  \item \path{dicotomia_ejes_mixtos_exacta}: [\path{propext}, \path{Quot.sound}].
+  \item \path{coprime_dvd_not_unit}: [\path{propext}].
+  \item \path{descarga_coprimalidad_ejes_mixtos}: [\path{propext}, \path{Quot.sound}].
+  \item \path{no_unidad_en_Z_y_cota_2}: [\path{propext}, \path{Classical.choice}, \path{Quot.sound}].
+  \item \path{necesidad_hipotesis_ejes_mixtos_6}: [\path{propext}, \path{Classical.choice}, \path{Quot.sound}].
+  \item \path{teorema_6_maestro}: [\path{propext}, \path{Classical.choice}, \path{Quot.sound}].
+\end{enumerate}
+
+\paragraph{Cierre de alcance.}
+Queda demostrada y formalmente certificada en Lean 4.36.0 + Mathlib la totalidad del Teorema \#6 de MILO y sus cuatro motores estructurales sobre el cierre de ejes mixtos del Nivel 2 ($N_2$). El cierre global de $N_3$ ($\omega(E) = 3$) y la resoluci\'on del problema $9/9$ estrictamente positivo para $\omega(E) \ge 4$ permanecen fuera del alcance de este teorema individual y contin\'uan como objetivos abiertos del proyecto MILO.
+
+\end{document}

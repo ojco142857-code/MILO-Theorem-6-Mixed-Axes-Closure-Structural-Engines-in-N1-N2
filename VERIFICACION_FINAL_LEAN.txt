@@ -1,0 +1,63 @@
+========================================================================
+ACTA DE VERIFICACION FORMAL EN LEAN 4.36.0 + MATHLIB
+Teorema #6 de MILO — ejes_mixtos_con_hipotesis_explicitas
+========================================================================
+
+Autor: Guillermo Antonio Rojas Aviles (MILO, Honda, Tolima, Colombia)
+Fecha local (Honda, Tolima): 2026-12-19 17:08:45
+Indice Maestro de MILO: #6 (Seccion N1--N2 / Base)
+Fuente original: FORMAL/AuditoriaPrecisionesNivel2.lean (lineas 31--47)
+Paquete Lake: Teorema6EjesMixtos
+Toolchain: leanprover/lean4:v4.36.0
+Mathlib rev: fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+
+1. PARAMETROS DE COMPILACION SERIAL
+-----------------------------------
+- LEAN_NUM_THREADS = 1
+- Bandera de compilacion: lake env lean -j 1
+- Procesos lean remanentes al finalizar: LEAN_ACTIVOS: 0
+- Archivo 1 (extracto puro): Teorema6EjesMixtos.lean -> EXIT_CODE_1 = 0
+- Archivo 2 (verificado con motores): Teorema6EjesMixtosVerificado.lean -> EXIT_CODE_2 = 0
+- Errores: 0
+- Advertencias: 0
+- Ocurrencias de sorry: 0
+- Ocurrencias de sorryAx: 0
+- Ocurrencias de native_decide: 0
+
+2. AUDITORIA DE AXIOMAS (#print axioms)
+---------------------------------------
+Archivo 1 (Teorema6EjesMixtos.lean):
+- CuadradosMagicos3x3.ejes_mixtos_con_hipotesis_explicitas
+  axioms: [propext, Quot.sound]
+
+Archivo 2 (Teorema6EjesMixtosVerificado.lean):
+- CuadradosMagicos3x3.Teorema6.ejes_mixtos_con_hipotesis_explicitas
+  axioms: [propext, Quot.sound]
+- CuadradosMagicos3x3.Teorema6.dicotomia_ejes_mixtos_exacta
+  axioms: [propext, Quot.sound]
+- CuadradosMagicos3x3.Teorema6.coprime_dvd_not_unit
+  axioms: [propext]
+- CuadradosMagicos3x3.Teorema6.descarga_coprimalidad_ejes_mixtos
+  axioms: [propext, Quot.sound]
+- CuadradosMagicos3x3.Teorema6.no_unidad_en_Z_y_cota_2
+  axioms: [propext, Classical.choice, Quot.sound]
+- CuadradosMagicos3x3.Teorema6.necesidad_hipotesis_ejes_mixtos_6
+  axioms: [propext, Classical.choice, Quot.sound]
+- CuadradosMagicos3x3.Teorema6.teorema_6_maestro
+  axioms: [propext, Classical.choice, Quot.sound]
+
+3. VERIFICACION ARITMETICA INDEPENDIENTE EN SYMPY
+-------------------------------------------------
+- Script: PRUEBAS/verificar_teorema_6_sympy.py
+- Identidades de dicotomia y factorizacion (W + 2*X)*(W + 2*Y) = 0: OK
+- Testigos de necesidad (tau=0, q=1, f=5): OK
+- Barrido acotado de 882 ternas enteras exactas: OK
+- Estado final: TEOREMA_6_SYMPY_OK
+
+4. DELIMITACION HONESTA DEL ALCANCE
+-----------------------------------
+Certifica incondicionalmente el Teorema #6 de MILO, su dicotomia lineal
+exacta con paridad forzada 2 | W, la descarga de coprimalidad en Z, la
+caracterizacion elemental de no-unidades y la necesidad estricta de sus
+hipotesis. No cierra globalmente N3 ni resuelve 9/9 para omega(E) >= 4.
+========================================================================

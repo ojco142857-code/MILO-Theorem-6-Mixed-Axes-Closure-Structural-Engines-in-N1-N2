@@ -1,0 +1,198 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\title{Teorema \#6 de MILO: Cierre de Ejes Mixtos con Hip\'otesis Expl\'icitas y Descarga de Coprimalidad en $\mathbb{Z}$\\[0.35em]
+\large Teorema \#6 del \'Indice Maestro de MILO (\texttt{ejes\_mixtos\_con\_hipotesis\_explicitas})}
+\author{Guillermo Antonio Rojas Avil\'es\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{19 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+En el marco del proyecto MILO sobre el problema del cuadrado m\'agico $3\times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, ocho sumas m\'agicas iguales y primitividad), presentamos el estudio algebraico completo y la verificaci\'on formal en Lean 4.36.0 + Mathlib del Teorema \#6 del \'Indice Maestro (\path{ejes_mixtos_con_hipotesis_explicitas}), perteneciente a la secci\'on \texttt{N1--N2 / Base} (\path{FORMAL/AuditoriaPrecisionesNivel2.lean}, l\'ineas 31--47). Partiendo de la ecuaci\'on lineal de ejes mixtos $X + Y + W = \tau(X - Y)$ con $\tau \in \{1, -1\}$, demostramos su escisi\'on bicondicional exacta en dos ramas excluyentes ($W = -2Y$ con $X + Y - W = X + 3Y$, o bien $W = -2X$ con $X + Y - W = 3X + Y$), establecemos la paridad forzada $2 \mid W$ junto con la identidad factorizada $(W + 2X)(W + 2Y) = 0$, descargamos las hip\'otesis abstractas de contradicci\'on directamente mediante coprimalidad en $\mathbb{Z}$, caracterizamos elementalmente las no-unidades enteras y exhibimos testigos aritm\'eticos exactos que prueban la necesidad estricta de cada hip\'otesis. Todos los resultados compilan en serie con \texttt{0 sorry}, \texttt{0 sorryAx}, sin \texttt{native\_decide} y \'unicamente sobre axiomas est\'andar, respaldados por comprobaci\'on simb\'olica independiente en SymPy.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrado m\'agico $3\times 3$ de cuadrados, ejes mixtos, Nivel 2 ($N_2$), dicotom\'ia lineal, coprimalidad en $\mathbb{Z}$, no-unidades, verificaci\'on formal, Lean 4.36.0, MILO.
+
+\section{Introducci\'on y alcance del resultado}
+
+El objetivo central del sistema de investigaci\'on MILO es resolver el problema del cuadrado m\'agico $3\times 3$ formado por nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$), distintos dos a dos, primitivos y con las ocho sumas m\'agicas (tres filas, tres columnas y dos diagonales) iguales a $3E$. Dentro de la arquitectura estratificada de MILO seg\'un el n\'umero de factores primos impares distintos $\omega(E)$ del centro $E$, los niveles $N_1$ ($\omega(E) = 1$) y $N_2$ ($\omega(E) = 2$) se encuentran cerrados y formalizados en la base interna del proyecto, mientras que la investigaci\'on abierta actual se concentra en el cierre global de $N_3$ ($\omega(E) = 3$) y en la b\'usqueda constructiva de testigos para centros generales.
+
+Durante la auditor\'ia de precisiones del Nivel 2 registrada en \path{FORMAL/AuditoriaPrecisionesNivel2.lean}, result\'o imprescindible aislar el esquema l\'ogico-algebraico que gobierna la configuraci\'on de \emph{ejes mixtos}, separando con total transparencia el paso aritm\'etico de escisi\'on por signo $\tau \in \{1, -1\}$ de las contradicciones finales de divisibilidad y coprimalidad. Esa separaci\'on modular dio lugar al Teorema \#6 del \'Indice Maestro de MILO.
+
+\paragraph{Enunciado formal del Teorema \#6.}
+Sean $X, Y, W, \tau, q, R, f \in \mathbb{Z}$ tales que:
+\begin{enumerate}
+  \item $\tau = 1 \lor \tau = -1$, y se satisface la ecuaci\'on de ejes mixtos
+  \[
+    X + Y + W = \tau (X - Y).
+  \]
+  \item En la primera rama ($X + Y - W = X + 3Y$), se cumplen las implicaciones
+  \begin{align*}
+    (X + Y - W = X + 3Y) &\implies q \mid (X + 3Y),\\
+    (X + Y - W = X + 3Y) \land (q \mid X + 3Y) &\implies q \mid R,
+  \end{align*}
+  junto con $\mathrm{IsCoprime}(q, R)$, $\neg \mathrm{IsUnit}(q)$ y la regla de refutaci\'on expl\'icita \texttt{hfila1}.
+  \item En la segunda rama ($W = -2X$), se cumplen
+  \[
+    (W = -2X) \implies f \mid W, \qquad (W = -2X) \implies \mathrm{IsCoprime}(f, W),
+  \]
+  junto con $\neg \mathrm{IsUnit}(f)$ y la regla de refutaci\'on expl\'icita \texttt{hfila2}.
+\end{enumerate}
+Entonces se produce una contradicci\'on (\texttt{False}).
+
+En este art\'iculo extendemos el extracto puro del Teorema \#6 mediante cuatro motores estructurales completamente formalizados en \path{Teorema6EjesMixtosVerificado.lean}:
+\begin{itemize}
+  \item \textbf{Motor 1} (\path{dicotomia_ejes_mixtos_exacta}): equivalencia bicondicional exacta de las dos ramas lineales, paridad forzada $2 \mid W$ e identidad $(W + 2X)(W + 2Y) = 0$.
+  \item \textbf{Motor 2} (\path{coprime_dvd_not_unit} y \path{descarga_coprimalidad_ejes_mixtos}): descarga incondicional de \texttt{hfila1} y \texttt{hfila2} a partir de la coprimalidad en $\mathbb{Z}$.
+  \item \textbf{Motor 3} (\path{no_unidad_en_Z_y_cota_2}): caracterizaci\'on elemental de las unidades y no-unidades de $\mathbb{Z}$ sin dependencias auxiliares de orden.
+  \item \textbf{Motor 4} (\path{necesidad_hipotesis_ejes_mixtos_6}): testigos enteros expl\'icitos que demuestran la necesidad estricta de cada hip\'otesis clave.
+\end{itemize}
+
+\paragraph{Delimitaci\'on honesta del alcance.}
+El Teorema \#6 y sus cuatro motores cierran de manera incondicional y formalmente verificada el mecanismo de dicotom\'ia lineal y contradicci\'on por coprimalidad en el bloque de ejes mixtos del Nivel 2 ($N_2$). Este resultado constituye una pieza estructural reutilizable de la base \texttt{N1--N2} de MILO, pero \emph{no} cierra por s\'i solo el nivel $N_3$ ni resuelve el problema global $9/9$ estrictamente positivo para centros con $\omega(E) \ge 4$, los cuales permanecen abiertos y requieren herramientas diof\'anticas adicionales.
+
+\section{Dicotom\'ia lineal exacta y paridad forzada}
+
+El n\'ucleo algebraico del Teorema \#6 reside en la ecuaci\'on entera
+\begin{equation}\label{eq:ejes_mixtos}
+  X + Y + W = \tau (X - Y), \qquad \tau \in \{1, -1\}.
+\end{equation}
+Observemos que la elecci\'on del signo $\tau$ elimina exactamente una de las variables $X$ o $Y$ y determina el valor de $W$ como un m\'ultiplo par de la variable restante.
+
+\paragraph{Proposici\'on 1 (Motor 1 — Dicotom\'ia exacta y paridad de $W$).}
+Para cualesquiera $X, Y, W, \tau \in \mathbb{Z}$ con $\tau \in \{1, -1\}$:
+\begin{enumerate}
+  \item La ecuaci\'on \eqref{eq:ejes_mixtos} es equivalente a la disyunci\'on
+  \begin{align*}
+    &\bigl(\tau = 1 \land W = -2Y \land X + Y - W = X + 3Y\bigr)\\
+    &\quad \lor \bigl(\tau = -1 \land W = -2X \land X + Y - W = 3X + Y\bigr).
+  \end{align*}
+  \item Toda soluci\'on de \eqref{eq:ejes_mixtos} con $\tau \in \{1, -1\}$ satisface simult\'aneamente
+  \[
+    2 \mid W \qquad \text{y} \qquad (W + 2X)(W + 2Y) = 0.
+  \]
+\end{enumerate}
+
+\noindent\textbf{Derivaci\'on.}
+Si $\tau = 1$, entonces \eqref{eq:ejes_mixtos} se reduce a $X + Y + W = X - Y$, de donde $W = -2Y$. Sustituyendo en la expresi\'on conjugada de ejes mixtos resulta
+\[
+  X + Y - W = X + Y - (-2Y) = X + 3Y.
+\]
+Adem\'as, $W = 2(-Y)$ prueba $2 \mid W$, y el segundo factor de $(W + 2X)(W + 2Y)$ se anula id\'enticamente. Rec\'iprocamente, si $\tau = 1$ y $W = -2Y$, entonces $X + Y + W = X - Y = \tau(X - Y)$.
+
+Si $\tau = -1$, entonces \eqref{eq:ejes_mixtos} se reduce a $X + Y + W = -(X - Y) = -X + Y$, lo cual fuerza $W = -2X$. En consecuencia,
+\[
+  X + Y - W = X + Y - (-2X) = 3X + Y,
+\]
+se cumple $W = 2(-X)$ (luego $2 \mid W$), y el primer factor de $(W + 2X)(W + 2Y)$ se anula. La implicaci\'on rec\'iproca es inmediata.
+
+Esta caracterizaci\'on explica por qu\'e el Teorema \#6 no necesita conocer la parametrizaci\'on completa de las ra\'ices cuadradas del cuadrado m\'agico para bifurcar la demostraci\'on: la identidad lineal \eqref{eq:ejes_mixtos} basta para forzar o bien $X + Y - W = X + 3Y$ (rama $\tau = 1$) o bien $W = -2X$ (rama $\tau = -1$).
+
+\section{Descarga de coprimalidad y caracterizaci\'on de no-unidades en $\mathbb{Z}$}
+
+En la formulaci\'on original de auditor\'ia del m\'odulo interno \path{FORMAL/AuditoriaPrecisionesNivel2.lean} (l\'ineas 31--47), las contradicciones terminales de cada rama aparecen como hip\'otesis expl\'icitas \texttt{hfila1} y \texttt{hfila2}. El segundo motor demuestra que ambas hip\'otesis son completamente descargables en el anillo $\mathbb{Z}$.
+
+\paragraph{Lema 2 (Motor 2a — Contradicci\'on de coprimalidad y divisibilidad).}
+Sean $a, b \in \mathbb{Z}$. Si $a \mid b$, $\mathrm{IsCoprime}(a, b)$ y $\neg \mathrm{IsUnit}(a)$, entonces se obtiene contradicci\'on.
+
+\noindent\textbf{Demostraci\'on.}
+Por definici\'on de coprimalidad en $\mathbb{Z}$, existen $u, v \in \mathbb{Z}$ tales que $u a + v b = 1$. Como $a \mid b$, existe $k \in \mathbb{Z}$ con $b = a k$. Sustituyendo se obtiene
+\[
+  a(u + v k) = 1,
+\]
+lo cual prueba que $a$ posee inverso multiplicativo en $\mathbb{Z}$, es decir, $\mathrm{IsUnit}(a)$, en contradicci\'on con $\neg \mathrm{IsUnit}(a)$.
+
+\paragraph{Proposici\'on 3 (Motor 2b — Descarga de \texttt{hfila1} y \texttt{hfila2}).}
+Bajo las hip\'otesis de \path{ejes_mixtos_con_hipotesis_explicitas} omitiendo \texttt{hfila1} y \texttt{hfila2}, el cierre por contradicci\'on sigue siendo v\'alido. En efecto:
+\begin{itemize}
+  \item En la rama $\tau = 1$, de $X + Y - W = X + 3Y$ se deduce $q \mid (X + 3Y)$ por \texttt{hqdiv}, y luego $q \mid R$ por \texttt{hqimp}. Aplicando el Lema 2 a $(a, b) = (q, R)$ con $\mathrm{IsCoprime}(q, R)$ y $\neg \mathrm{IsUnit}(q)$ se descarga \texttt{hfila1}.
+  \item En la rama $\tau = -1$, de $W = -2X$ se deducen $f \mid W$ por \texttt{hfdiv} y $\mathrm{IsCoprime}(f, W)$ por \texttt{hfcop}. Aplicando el Lema 2 a $(a, b) = (f, W)$ con $\neg \mathrm{IsUnit}(f)$ se descarga \texttt{hfila2}.
+\end{itemize}
+
+Para conectar este cierre abstracto con los factores primos $p \equiv 1 \pmod 4$ que aparecen en los centros del Nivel 2, el tercer motor caracteriza directamente las no-unidades en $\mathbb{Z}$.
+
+\paragraph{Proposici\'on 4 (Motor 3 — Caracterizaci\'on elemental de no-unidades).}
+Para todo $a \in \mathbb{Z}$ se cumplen:
+\begin{align*}
+  \mathrm{IsUnit}(a) &\iff (a = 1 \lor a = -1), \\
+  \neg \mathrm{IsUnit}(a) &\iff (a = 0 \lor a \le -2 \lor 2 \le a).
+\end{align*}
+En particular, todo entero $a \ge 2$ (y en especial cualquier factor primo del centro $E$) verifica $\neg \mathrm{IsUnit}(a)$.
+
+\noindent\textbf{Demostraci\'on.}
+Si $a$ es unidad en $\mathbb{Z}$, existe $b \in \mathbb{Z}$ tal que $ab = 1$. Tomando valores absolutos naturales en $\mathbb{N}$ resulta $|a|_{\mathbb{N}} \cdot |b|_{\mathbb{N}} = 1$. Si $|a|_{\mathbb{N}} = 0$ o $|b|_{\mathbb{N}} = 0$, el producto ser\'ia $0 \ne 1$; si $|a|_{\mathbb{N}} \ge 2$ y $|b|_{\mathbb{N}} \ge 1$, entonces $|a|_{\mathbb{N}} \cdot |b|_{\mathbb{N}} \ge 2 > 1$. Luego $|a|_{\mathbb{N}} = 1$, lo que equivale a $a = 1$ o $a = -1$. El rec\'iproco es inmediato porque $1 \cdot 1 = 1$ y $(-1)(-1) = 1$. Negando la equivalencia sobre $\mathbb{Z}$ se obtiene $a = 0 \lor a \le -2 \lor 2 \le a$.
+
+\section{Necesidad estricta de hip\'otesis y comprobaci\'on en SymPy}
+
+Una auditor\'ia rigurosa exige confirmar que ninguna de las hip\'otesis estructurales del Teorema \#6 es redundante. El Motor 4 (\path{necesidad_hipotesis_ejes_mixtos_6}) construye tres testigos enteros exactos verificados simult\'aneamente en Lean 4 y en SymPy (\path{PRUEBAS/verificar_teorema_6_sympy.py}).
+
+\begin{center}
+{\small
+\begin{tabular}{|p{2.7cm}|p{3.4cm}|p{4.6cm}|}
+\hline
+\textbf{Hip\'otesis omitida} & \textbf{Testigo exacto} & \textbf{Comportamiento verificado} \\
+\hline
+$\tau \in \{1, -1\}$ & $(X,Y,W,\tau)$ $= (1,2,-3,0)$ & Cumple $X+Y+W = \tau(X-Y)=0$, pero $W=-3 \ne -2Y=-4$ y $W \ne -2X=-2$. \\
+\hline
+$\neg\mathrm{IsUnit}(q)$ & $(X,Y,W,\tau,q,R)$ $= (2,3,-6,1,1,5)$ & Cumple $X+Y-W=X+3Y=11$, $q \mid 11$, $q \mid 5$ y $\mathrm{IsCoprime}(1,5)$, sin contradicci\'on. \\
+\hline
+$\mathrm{IsCoprime}(f,W)$ & $(X,Y,W,\tau,f)$ $= (5,1,-10,-1,5)$ & Cumple $W=-2X=-10$, $5 \mid (-10)$ y $\neg\mathrm{IsUnit}(5)$, pero $\gcd(5,-10)=5 \ne 1$. \\
+\hline
+\end{tabular}
+}
+\end{center}
+
+Adicionalmente, el script independiente \path{PRUEBAS/verificar_teorema_6_sympy.py} ejecut\'o un barrido exacto acotado sobre $882$ ternas enteras con $X, Y \in [-10, 10]$ y $\tau \in \{1, -1\}$, confirmando en el $100\%$ de los casos la equivalencia bicondicional del Motor 1, la paridad $2 \mid W$ y la anulaci\'on exacta $(W + 2X)(W + 2Y) = 0$ (\texttt{TEOREMA\_6\_SYMPY\_OK}).
+
+\section{Verificaci\'on formal en Lean 4.36.0 + Mathlib}
+
+La compilaci\'on formal se realiz\'o en serie (\texttt{LEAN\_NUM\_THREADS=1}, \texttt{lake env lean -j 1}) sobre los dos m\'odulos del paquete \texttt{Teorema6EjesMixtos}: el extracto puro \path{Teorema6EjesMixtos.lean} y el desarrollo integrado \path{Teorema6EjesMixtosVerificado.lean}. Ambos finalizaron con \texttt{EXIT\_CODE = 0}, cero errores, cero advertencias, \texttt{0 sorry}, \texttt{0 sorryAx}, sin \texttt{native\_decide} y \texttt{LEAN\_ACTIVOS: 0}.
+
+\begin{center}
+{\small
+\begin{tabular}{|p{3.9cm}|p{3.6cm}|p{3.2cm}|}
+\hline
+\textbf{Declaraci\'on Lean 4} & \textbf{Contenido matem\'atico} & \textbf{Axiomas} \\
+\hline
+\path{ejes_mixtos_con_hipotesis_explicitas} & Extracto puro del Teorema \#6 (dicotom\'ia $\tau = \pm 1$) & \path{propext}, \path{Quot.sound} \\
+\hline
+\path{dicotomia_ejes_mixtos_exacta} & Motor 1: equivalencia exacta, $2 \mid W$ y $(W+2X)(W+2Y)=0$ & \path{propext}, \path{Quot.sound} \\
+\hline
+\path{coprime_dvd_not_unit} & Motor 2a: contradicci\'on elemental de coprimalidad & \path{propext} \\
+\hline
+\path{descarga_coprimalidad_ejes_mixtos} & Motor 2b: descarga de \texttt{hfila1} y \texttt{hfila2} & \path{propext}, \path{Quot.sound} \\
+\hline
+\path{no_unidad_en_Z_y_cota_2} & Motor 3: unidades y no-unidades en $\mathbb{Z}$ & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\path{necesidad_hipotesis_ejes_mixtos_6} & Motor 4: testigos de necesidad de $\tau$, $q$ y $f$ & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\path{teorema_6_maestro} & Integraci\'on completa del Teorema \#6 y sus motores & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\end{tabular}
+}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{milo_auditoria}
+G. A. Rojas Avil\'es, \emph{Auditor\'ia de precisiones del Nivel 2 (\texttt{ejes\_mixtos\_con\_hipotesis\_explicitas})}, m\'odulo interno \path{FORMAL/AuditoriaPrecisionesNivel2.lean}, l\'ineas 31--47, Proyecto MILO, Honda, Tolima, Colombia.
+
+\bibitem{milo_indice}
+G. A. Rojas Avil\'es, \emph{\'Indice Maestro de Teoremas de MILO}, entrada \#6 (\texttt{N1--N2 / Base}), \path{INDICE_TEOREMAS_MILO.md} y \path{PRUEBAS/indice_teoremas_milo.json}, Proyecto MILO.
+
+\bibitem{milo_demo6}
+G. A. Rojas Avil\'es, \emph{Demostraci\'on Completa del Teorema \#6 de MILO: Cierre de Ejes Mixtos con Hip\'otesis Expl\'icitas}, documento adjunto \path{Demostracion_Completa_Teorema_6.pdf}, Proyecto MILO, 19 de diciembre de 2026.
+
+\bibitem{milo_sympy6}
+G. A. Rojas Avil\'es, \emph{Verificaci\'on simb\'olica y aritm\'etica exacta del Teorema \#6}, script interno \path{PRUEBAS/verificar_teorema_6_sympy.py}, Proyecto MILO, 19 de diciembre de 2026.
+\end{thebibliography}
+
+\end{document}
